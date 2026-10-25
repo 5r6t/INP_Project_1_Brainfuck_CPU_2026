@@ -47,24 +47,52 @@ end entity;
 -- ----------------------------------------------------------------------------
 
 architecture behavioral of cpu is
-  -- Program counter
+  -- PC
   signal pc_inc, pc_dec, pc_ld : std_logic                     := '0';
-  signal pc_val                : std_logic_vector(12 downto 0) := (others => '0');
+  signal pc_reg                : std_logic_vector(12 downto 0) := (others => '0');
   -- RAS
   signal ras_top           : std_logic_vector(12 downto 0) := (others => '0');
   signal ras_push, ras_pop : std_logic                     := '0';
-
+  type ras_array_type is array (0 to 15) of std_logic_vector(12 downto 0);
+  signal ras_mem : ras_array_type := (others => (others => '0'));
   -- PTR
-  signal ptr_val : std_logic_vector(12 downto 0) := (others => '0');
+  signal ptr_reg          : std_logic_vector(12 downto 0) := (others => '0');
+  signal ptr_inc, ptr_dec : std_logic                     := '0';
   -- CNT
+  signal cnt_reg                    : std_logic_vector(12 downto 0) := (others => '0');
+  signal cnt_inc, cnt_dec, cnt_zero : std_logic                     := '0';
   -- MUX1
   signal mux1_sel : std_logic := '0';
 
   -- MUX2
-  signal mux2_sel : std_logic(2 downto 0) := "00";
+  signal mux2_sel : std_logic_vector(1 downto 0) := "00";
 
   -- RAM
   -- FSM
+  type fsm_state is (
+      F_RESET,
+      F_INIT_SEARCH,
+      F_INIT_CHECK,
+      F_FETCH,
+      F_DECODE,
+      F_PTR_INC,
+      F_PTR_DEC,
+      F_VAL_INC_READ,
+      F_VAL_INC_WRITE,
+      F_VAL_DEC_READ,
+      F_VAL_DEC_WRITE,
+      F_WRITE,
+      F_WRITE_EXEC,
+      F_READ,
+      F_LOOP_START,      -- [
+      F_LOOP_START_EXEC, -- [
+      F_LOOP_END,        -- ]
+      F_LOOP_END_EXEC,   -- ]
+      F_HALT             -- @
+
+    );
+  signal current_state, next_state : fsm_state := F_RESET;
+
 begin
 
   -- pri tvorbe kodu reflektujte rady ze cviceni INP, zejmena mejte na pameti, ze
@@ -72,32 +100,278 @@ begin
   --   - je vhodne mit jeden proces pro popis jedne hardwarove komponenty, protoze pak
   --      - u synchronnich komponent obsahuje sensitivity list pouze CLK a RESET a
   --      - u kombinacnich komponent obsahuje sensitivity list vsechny ctene signaly.
+  -- FSM
+  FSM_state_switch: process (CLK, RESET)
+  begin
+    if RESET = '1' then
+      current_state <= F_RESET;
+    elsif rising_edge(CLK) then
+      current_state <= next_state;
+    end if;
+  end process;
+
+  FSM_logic: process (current_state, DATA_RDATA, EN, IN_VLD, OUT_BUSY)
+  begin
+    -- pc
+    pc_inc <= '0';
+    pc_dec <= '0';
+    pc_ld <= '0';
+    -- ras
+    ras_push <= '0';
+    ras_pop <= '0';
+    -- ptr
+    ptr_inc <= '0';
+    ptr_dec <= '0';
+    -- cnt
+    cnt_inc <= '0';
+    cnt_dec <= '0';
+    -- mx1
+    mux1_sel <= '0';
+    --mx2
+    mux2_sel <= (others => '0');
+
+    DATA_RDWR <= '1'; -- READ
+    DATA_EN <= '1';
+    IN_REQ <= '0'; -- don't request data
+    OUT_DATA <= DATA_RDATA;
+    OUT_WE <= '0';
+    READY <= '1';
+    DONE <= '0';
+
+    next_state <= current_state;
+
+    case current_state is
+      when F_RESET =>
+        READY <= '0';
+        if EN = '1' then
+          next_state <= F_INIT_SEARCH;
+        end if;
+
+      when F_INIT_SEARCH =>
+        READY <= '0';
+        mux1_sel <= '1'; -- PTR --> ptr should be 0
+        DATA_EN <= '1';
+        DATA_RDWR <= '1'; -- READ
+        next_state <= F_INIT_CHECK;
+
+      when F_INIT_CHECK =>
+        READY <= '0';
+        if DATA_RDATA = x"40" then -- if "@", ptr_reg already incremented
+          next_state <= F_FETCH;
+        else
+          ptr_inc <= '1';
+          next_state <= F_INIT_SEARCH;
+        end if;
+
+      when F_FETCH =>
+        READY <= '1';
+        mux1_sel <= '0'; -- read from pc addr
+        DATA_EN <= '1'; -- enable memory
+        DATA_RDWR <= '1'; -- READ
+        next_state <= F_DECODE;
+
+      when F_DECODE =>
+        READY <= '1';
+        case DATA_RDATA is
+          when x"2B" => next_state <= F_VAL_INC_READ; -- "+"
+          when x"2C" => next_state <= F_READ; -- ","
+          when x"2D" => next_state <= F_VAL_DEC_READ; -- "-"
+          when x"2E" => next_state <= F_WRITE; -- "."
+          when x"3C" => next_state <= F_PTR_DEC; -- "<"
+          when x"3E" => next_state <= F_PTR_INC; -- ">"
+          when x"40" => next_state <= F_HALT; -- "@"
+          when x"5B" => next_state <= F_LOOP_START; -- "["
+          when x"5D" => next_state <= F_LOOP_END; -- "]"
+          when others =>
+            pc_inc <= '1';
+            next_state <= F_FETCH;
+        end case;
+
+      when F_PTR_INC =>
+        ptr_inc <= '1';
+        pc_inc <= '1';
+        next_state <= F_FETCH;
+
+      when F_PTR_DEC =>
+        ptr_dec <= '1';
+        pc_inc <= '1';
+        next_state <= F_FETCH;
+
+      when F_VAL_INC_READ =>
+        mux1_sel <= '1';
+        DATA_EN <= '1';
+        DATA_RDWR <= '1';
+        next_state <= F_VAL_INC_WRITE;
+
+      when F_VAL_DEC_READ =>
+        mux1_sel <= '1';
+        DATA_EN <= '1';
+        DATA_RDWR <= '1';
+        next_state <= F_VAL_DEC_WRITE;
+
+      when F_VAL_INC_WRITE =>
+        mux1_sel <= '1';
+        mux2_sel <= "01"; -- DATA_RDATA + 1
+        DATA_EN <= '1';
+        DATA_RDWR <= '0';
+        pc_inc <= '1';
+        next_state <= F_FETCH;
+
+      when F_VAL_DEC_WRITE =>
+        mux1_sel <= '1';
+        mux2_sel <= "10"; -- DATA_RDATA + 1
+        DATA_EN <= '1';
+        DATA_RDWR <= '0';
+        pc_inc <= '1';
+        next_state <= F_FETCH;
+
+      when F_WRITE =>
+        mux1_sel <= '1';
+        DATA_EN <= '1';
+        DATA_RDWR <= '1';
+        next_state <= F_WRITE_EXEC;
+
+      when F_WRITE_EXEC =>
+        mux1_sel <= '1';
+        DATA_EN <= '1';
+        DATA_RDWR <= '1';
+
+        if OUT_BUSY = '0' then
+          OUT_WE <= '1';
+          pc_inc <= '1';
+          next_state <= F_FETCH;
+        end if; -- wait until resource isn't busy
+
+      when F_READ =>
+        IN_REQ <= '1';
+        if IN_VLD = '1' then
+          mux1_sel <= '1';
+          mux2_sel <= "00";
+          DATA_EN <= '1';
+          DATA_RDWR <= '0';
+          pc_inc <= '1';
+          next_state <= F_FETCH;
+        end if;
+
+      when F_LOOP_START =>
+        mux1_sel <= '1'; -- Čítame hodnota na PTR DATA\ EN=>;
+        DATA_EN <= '1';
+        DATA_RDWR <= '1';
+        next_state <= F_LOOP_START_EXEC;
+
+      when F_LOOP_START_EXEC =>
+        mux1_sel <= '1';
+        DATA_EN <= '1';
+        DATA_RDWR <= '1';
+        -- what if data_rdata = 0?
+        ras_push <= '1';
+        pc_inc <= '1';
+        next_state <= F_FETCH;
+
+      when F_LOOP_END =>
+        mux1_sel <= '1';
+        DATA_EN <= '1';
+        DATA_RDWR <= '1';
+        if DATA_RDATA /= x"00" then
+          pc_ld <= '1';
+          next_state <= F_FETCH;
+        else
+          ras_pop <= '1';
+          pc_inc <= '1';
+          next_state <= F_FETCH;
+        end if;
+
+      when F_LOOP_END_EXEC =>
+        mux1_sel <= '1';
+        DATA_EN <= '1';
+        DATA_RDWR <= '1';
+        if DATA_RDATA /= x"00" then
+          pc_ld <= '1';
+          next_state <= F_FETCH;
+        else
+          ras_pop <= '1';
+          pc_inc <= '1';
+          next_state <= F_FETCH;
+        end if;
+
+      when F_HALT =>
+        DONE <= '1';
+
+      when others =>
+        next_state <= F_RESET;
+    end case;
+  end process;
+
+  -- cnt
+  CNT: process (CLK, RESET)
+  begin
+    if RESET = '1' then
+      cnt_reg <= (others => '0');
+    elsif rising_edge(CLK) then
+      if cnt_inc = '1' then
+        cnt_reg <= cnt_reg + 1; -- openinng bracket
+      elsif cnt_dec = '1' then
+        cnt_reg <= cnt_reg - 1; -- closing bracket
+      end if;
+    end if;
+  end process;
+  -- compare component
+  cnt_zero <= '1' when cnt_reg = "0000000000000" else '0';
+
+  PTR: process (CLK, RESET)
+  begin
+    if RESET = '1' then
+      ptr_reg <= (others => '0');
+    elsif rising_edge(CLK) then
+      if ptr_inc = '1' then
+        ptr_reg <= ptr_reg + 1;
+      elsif ptr_dec = '1' then
+        ptr_reg <= ptr_reg - 1;
+      end if;
+    end if;
+  end process;
+
+  -- RAS
+  RAS: process (CLK, RESET)
+  begin
+    if RESET = '1' then
+      ras_mem <= (others => (others => '0'));
+    elsif rising_edge(CLK) then
+      if ras_push = '1' then
+        ras_mem(1 to 15) <= ras_mem(0 to 14);
+        ras_mem(0) <= pc_reg;
+      elsif ras_pop = '1' then
+        ras_mem(0 to 14) <= ras_mem(1 to 15);
+        ras_mem(15) <= (others => '0');
+      end if; -- if ras actions
+    end if; -- if reset...
+  end process;
+
+  ras_top <= ras_mem(0);
+
   PC: process (CLK, RESET)
   begin
     if RESET = '1' then
-      pc_val <= (others => '0');
+      pc_reg <= (others => '0');
     elsif rising_edge(CLK) then
       if pc_ld = '1' then -- RAS takes priority, should by some weird reason pc_inc/dec be set
-        pc_val <= ras_top;
+        pc_reg <= ras_top;
       elsif pc_inc = '1' then
-        pc_val <= pc_val + '1';
+        pc_reg <= pc_reg + 1;
       elsif pc_dec = '1' then
-        pc_val <= pc_val - '1';
+        pc_reg <= pc_reg - 1;
       end if; -- if pc actions
     end if; -- if reset...
   end process;
 
-  -- mux1 je kombinacna komponenta, pre fajnsmekrov DATA_ADDR <= pc_val when sel = '0' else ptr_val;
-  MUX1: process (pc_val, mux1_sel, ptr_val)
-  begin
-    if mux1_sel = '0' then
-      DATA_ADDR <= pc_val;
-    elsif mux1_sel = '1' then
-      DATA_ADDR <= ptr_val;
-    end if;
-  end process;
+  -- mux1 je kombinacna komponenta,
+  DATA_ADDR <= pc_reg when mux1_sel = '0' else ptr_reg;
 
-  -- DATA_WDATA -- SKONCIL SI TU!!!
-  MUX2: process (ptr_val)
-  end architecture;
+  -- mux2 je takisto kombinacna
+  DATA_WDATA <= IN_DATA        when mux2_sel = "00" else
+                DATA_RDATA + 1 when mux2_sel = "01" else
+                DATA_RDATA - 1 when mux2_sel = "10" else
+                (others => '0');
 
+  OUT_INV <= '0'; -- optional part
+end architecture;
