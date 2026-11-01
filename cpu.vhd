@@ -86,8 +86,12 @@ architecture behavioral of cpu is
       F_READ,
       F_LOOP_START,      -- [
       F_LOOP_START_EXEC, -- [
+      F_LOOP_SKIP_CHECK,
+      F_LOOP_SKIP_FETCH,
+      F_LOOP_SKIP_DECODE,
       F_LOOP_END,        -- ]
       F_LOOP_END_EXEC,   -- ]
+      F_DO_WHILE_START,  -- (
       F_HALT             -- @
 
     );
@@ -110,7 +114,7 @@ begin
     end if;
   end process;
 
-  FSM_logic: process (current_state, DATA_RDATA, EN, IN_VLD, OUT_BUSY)
+  FSM_logic: process (current_state, cnt_zero, DATA_RDATA, EN, IN_VLD, OUT_BUSY)
   begin
     -- pc
     pc_inc <= '0';
@@ -157,6 +161,7 @@ begin
       when F_INIT_CHECK =>
         READY <= '0';
         if DATA_RDATA = x"40" then -- if "@", ptr_reg already incremented
+          ptr_inc <= '1';
           next_state <= F_FETCH;
         else
           ptr_inc <= '1';
@@ -182,6 +187,8 @@ begin
           when x"40" => next_state <= F_HALT; -- "@"
           when x"5B" => next_state <= F_LOOP_START; -- "["
           when x"5D" => next_state <= F_LOOP_END; -- "]"
+          when x"28" => next_state <= F_DO_WHILE_START; -- "("
+          when x"29" => next_state <= F_LOOP_END; -- ")"
           when others =>
             pc_inc <= '1';
             next_state <= F_FETCH;
@@ -253,39 +260,66 @@ begin
           next_state <= F_FETCH;
         end if;
 
+      when F_DO_WHILE_START =>
+        ras_push <= '1';
+        pc_inc <= '1';
+        next_state <= F_FETCH;
+
       when F_LOOP_START =>
-        mux1_sel <= '1'; -- Čítame hodnota na PTR DATA\ EN=>;
+        mux1_sel <= '1';
         DATA_EN <= '1';
         DATA_RDWR <= '1';
         next_state <= F_LOOP_START_EXEC;
 
       when F_LOOP_START_EXEC =>
-        mux1_sel <= '1';
+        if DATA_RDATA = "00000000" then
+          cnt_inc <= '1'; -- begin search
+          pc_inc <= '1';
+          next_state <= F_LOOP_SKIP_FETCH;
+        else
+          ras_push <= '1';
+          pc_inc <= '1';
+          next_state <= F_FETCH;
+
+        end if;
+
+      when F_LOOP_SKIP_FETCH =>
+        mux1_sel <= '0'; -- PC
         DATA_EN <= '1';
         DATA_RDWR <= '1';
-        -- what if data_rdata = 0?
-        ras_push <= '1';
-        pc_inc <= '1';
-        next_state <= F_FETCH;
+        next_state <= F_LOOP_SKIP_DECODE;
+
+      when F_LOOP_SKIP_DECODE =>
+        if DATA_RDATA = x"5B" then -- nájdená ďalšia '['
+          cnt_inc <= '1';
+          pc_inc <= '1';
+          next_state <= F_LOOP_SKIP_FETCH;
+        elsif DATA_RDATA = x"5D" then -- nájdená ']'
+          cnt_dec <= '1';
+          if cnt_reg = "0000000000001" then -- ak je to posledná zatvárajúca zátvorka
+            pc_inc <= '1';
+            next_state <= F_FETCH;
+          else
+            pc_inc <= '1';
+            next_state <= F_LOOP_SKIP_FETCH;
+          end if;
+        else
+          pc_inc <= '1';
+          next_state <= F_LOOP_SKIP_FETCH; -- ostatné znaky ignorujeme
+        end if;
 
       when F_LOOP_END =>
         mux1_sel <= '1';
         DATA_EN <= '1';
         DATA_RDWR <= '1';
-        if DATA_RDATA /= x"00" then
-          pc_ld <= '1';
-          next_state <= F_FETCH;
-        else
-          ras_pop <= '1';
-          pc_inc <= '1';
-          next_state <= F_FETCH;
-        end if;
+        next_state <= F_LOOP_END_EXEC;
 
       when F_LOOP_END_EXEC =>
         mux1_sel <= '1';
         DATA_EN <= '1';
         DATA_RDWR <= '1';
-        if DATA_RDATA /= x"00" then
+
+        if DATA_RDATA /= "00000000" then
           pc_ld <= '1';
           next_state <= F_FETCH;
         else
@@ -309,9 +343,9 @@ begin
       cnt_reg <= (others => '0');
     elsif rising_edge(CLK) then
       if cnt_inc = '1' then
-        cnt_reg <= cnt_reg + 1; -- openinng bracket
+        cnt_reg <= cnt_reg + 1; -- "["
       elsif cnt_dec = '1' then
-        cnt_reg <= cnt_reg - 1; -- closing bracket
+        cnt_reg <= cnt_reg - 1; -- "]"
       end if;
     end if;
   end process;
@@ -339,7 +373,8 @@ begin
     elsif rising_edge(CLK) then
       if ras_push = '1' then
         ras_mem(1 to 15) <= ras_mem(0 to 14);
-        ras_mem(0) <= pc_reg;
+        --        ras_mem(0) <= pc_reg;
+        ras_mem(0) <= pc_reg + 1;
       elsif ras_pop = '1' then
         ras_mem(0 to 14) <= ras_mem(1 to 15);
         ras_mem(15) <= (others => '0');
@@ -375,3 +410,4 @@ begin
 
   OUT_INV <= '0'; -- optional part
 end architecture;
+
