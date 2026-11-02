@@ -290,22 +290,22 @@ begin
         next_state <= F_LOOP_SKIP_DECODE;
 
       when F_LOOP_SKIP_DECODE =>
-        if DATA_RDATA = x"5B" then -- nájdená ďalšia '['
+        pc_inc <= '1';
+        if DATA_RDATA = x"5B" then -- found another "["
           cnt_inc <= '1';
-          pc_inc <= '1';
           next_state <= F_LOOP_SKIP_FETCH;
-        elsif DATA_RDATA = x"5D" then -- nájdená ']'
+        elsif DATA_RDATA = x"5D" then -- found "]"
           cnt_dec <= '1';
-          if cnt_reg = "0000000000001" then -- ak je to posledná zatvárajúca zátvorka
-            pc_inc <= '1';
-            next_state <= F_FETCH;
-          else
-            pc_inc <= '1';
-            next_state <= F_LOOP_SKIP_FETCH;
-          end if;
+          next_state <= F_LOOP_SKIP_CHECK;
         else
-          pc_inc <= '1';
-          next_state <= F_LOOP_SKIP_FETCH; -- ostatné znaky ignorujeme
+          next_state <= F_LOOP_SKIP_FETCH; -- ignore other characters
+        end if;
+
+      when F_LOOP_SKIP_CHECK =>
+        if cnt_zero = '1' then
+          next_state <= F_FETCH;
+        else
+          next_state <= F_LOOP_SKIP_FETCH;
         end if;
 
       when F_LOOP_END =>

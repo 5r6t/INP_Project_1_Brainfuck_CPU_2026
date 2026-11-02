@@ -108,6 +108,9 @@ async def test_login(dut, uid=''):
 
 #Odkomentujte jeden z nasledujicich radku pro zarazeni do testu
 #@tb_test(skip=True) #test se nespousti automaticky, spustit lze volanim TESTCASE=test_printf make
+
+#Odkomentujte jeden z nasledujicich radku pro zarazeni do testu
+#@tb_test(skip=True) #test se nespousti automaticky, spustit lze volanim TESTCASE=test_printf make
 @tb_test() #test se spousti automaticky
 async def test_printf(dut):
     """Program which emulates printing of %d """
@@ -120,13 +123,30 @@ async def test_printf(dut):
     assert lcd == '123', "Invalid output"
 
 @tb_test()
-async def test_inefficient_login(dut, uid=''):
-    """Executes program in old_login.b file"""
-    file_name = '../src/old_login.b'
-    assert os.path.isfile(file_name), "File old_login.b is missing"
-    with open(file_name,'rt') as f:
-        prog = f.read()
-    assert len(prog), "File old_login.b doesn't contain any program"
+async def test_loop_login(dut, uid=''):
+    """Print login using loops"""
+
+    prog=
+    """
+    ++++++++++
+    [
+    >++++++++++++
+    >++++++++++
+    >+++++
+    <<<-
+    ]
+    >.
+    >+++++++++.
+    --------.
+    <------.
+    ++++.
+    >----.
+    +++++++++.
+    >--.
+    .
+    @
+    """
+
     instcnt, mem, lcd = await run_program(dut, prog, timeout_ns = 250_000)
     lcd = lcd.lower()
     assert lcd == uid, "Invalid output"
@@ -225,18 +245,56 @@ async def test_hello_world_complex(dut):
     instcnt, mem, lcd = await run_program(dut, prog, timeout_ns=1_000_000)
     assert lcd == "Hello World!\n"
 
+@tb_test() #test se spousti automaticky
+async def division_single_digit(dut):
+    """Single digit division calculator. Program created by xpalacj00 via his Soblang compiler (custom code -> brainfuck). Test created by xbalaka00."""
+
+    #Program ocekava vstup z klavesnice ve formatu "ab", kde a, b jsou cislice reprezentujici operandy
+    prog = '+[->+++++.>>---.+++.+.<--.>>.<--.<-.<-------.>+++.+++.>>.>>>>>>>>>>>>>[-]<[->+>+<<]>>[-<<+>>]+++++++[-<+++++++>]<.<<<<<<<<<<<<.<.<+<---<++>>>>>>>>+[->>>>>>>>,>++++++[-<-------->]<[->+>+<<]>>[-<<+>>]>>++++++++++[<<+<[->>>-<<-]>[>>>+<[-]<<->]>]<<<[-]<<<[-]>>>>>>>[-<<<<<<<+>>>>>>>]<<<<<<<[-<<<<<+>>>>>]<<<<<<+>[[-]<-<<<.>>>>>>[-]>>[-<<+>+>]<[->+<]>[-]>>>[-<<<+>>>]<[->+<<+>]<[->+<]>>+<[-]>[-<+>>+<]>[-<+>]<[->+<]>>>>++[<<+<[->>>-<<-]>[>>>+<[-]<<->]>]<<<[-]>>>>[-<<<<<+>>>>>]<<<<<<<<<+>>>>[[-]<<<<-<<<<<<<<<<<<<+>>>>>>>>>>>>>>>>>]<<<<[->[-<<<<<<<+>>>>>>+>]<[->+<]<<<<<+<[[-]>->>>>[->>>>>>+<<<<<+<]>[-<+>]>[->>>>>+<<<<+<]>[-<+>]>>>>>+<<[->-[>+>>]>[[-<+>]+>+>>]<<<<<]>[-]>-[-<<<<<+>>>>>]>[-<<<<+>>>>]<<<<<<<<<<[-]>[-<+>>+<]>[-<+>]<<<++++++[->++++++++<]>.<<<<<<<.>-----------.<.>>>>>>>[-]>>>[-<<<+>>+>]<[->+<]<<<++++++[->++++++++<]>.<<<<<<<.>++++++++++++++.<.>>>>>>>>>>>>>>++++++[-<++++++++>]<.<<<<<<<<<<<<<++++++++++++.------------.<<<+++++.>>--.<<-.-----.>>+++.<-.>>.>>>>>>>>>++++++[->>++++++++<<]>>.<<<<<<<<<.>]>[-<<<<<.+.<.>.<++.>++++.>.<<.<.>--.+++.<.>>>+.>>.>>]>>>>>]<<<]<]<<<<<<<<<]@\0uld :\n'
+    enableDebug(lcd=False)
+
+    # 6 / 3 = 2 rem 0
+    instcnt, mem, lcd = await run_program(dut, prog, kb_data='63', timeout_ns = 1_000_000)
+    assert lcd == 'zadej cislo 1: \nzadej cislo 2: \n6 / 3 = 2, zbytek 0\n', "Invalid output"
+
+    # 9 / 5 = 1 rem 4
+    instcnt, mem, lcd = await run_program(dut, prog, kb_data='95', timeout_ns = 1_000_000)
+    assert lcd == 'zadej cislo 1: \nzadej cislo 2: \n9 / 5 = 1, zbytek 4\n', "Invalid output"
+
+    # division by zero
+    instcnt, mem, lcd = await run_program(dut, prog, kb_data='40', timeout_ns = 1_000_000)
+    assert lcd == 'zadej cislo 1: \nzadej cislo 2: \ndeleni nulou!\n', "Invalid output"
+
+@tb_test() #test se spousti automaticky
+async def division_single_digit_round_brackets(dut):
+    """Single digit division calculator. Program created by xpalacj00 via his Soblang compiler (custom code -> brainfuck). Test created by xbalaka00, edited to contain round brackets."""
+
+    #Program ocekava vstup z klavesnice ve formatu "ab", kde a, b jsou cislice reprezentujici operandy
+    prog = '+[->+++++.>>---.+++.+.<--.>>.<--.<-.<-------.>+++.+++.>>.>>>>>>>>>>>>>[-]<(->+>+<<)>>[-<<+>>]+++++++[-<+++++++>]<.<<<<<<<<<<<<.<.<+<---<++>>>>>>>>+(->>>>>>>>,>++++++[-<-------->]<[->+>+<<]>>[-<<+>>]>>++++++++++(<<+<[->>>-<<-]>[>>>+<[-]<<->]>)<<<[-]<<<[-]>>>>>>>[-<<<<<<<+>>>>>>>]<<<<<<<[-<<<<<+>>>>>]<<<<<<+>[[-]<-<<<.>>>>>>[-]>>(-<<+>+>)<[->+<]>[-]>>>[-<<<+>>>]<[->+<<+>]<[->+<]>>+<[-]>[-<+>>+<]>[-<+>]<[->+<]>>>>++[<<+<[->>>-<<-]>[>>>+<[-]<<->]>]<<<[-]>>>>[-<<<<<+>>>>>]<<<<<<<<<+>>>>[[-]<<<<-<<<<<<<<<<<<<+>>>>>>>>>>>>>>>>>]<<<<[->[-<<<<<<<+>>>>>>+>]<[->+<]<<<<<+<[[-]>->>>>[->>>>>>+<<<<<+<]>[-<+>]>[->>>>>+<<<<+<]>[-<+>]>>>>>+<<[->-[>+>>]>[[-<+>]+>+>>]<<<<<]>[-]>-[-<<<<<+>>>>>]>[-<<<<+>>>>]<<<<<<<<<<[-]>[-<+>>+<]>[-<+>]<<<++++++[->++++++++<]>.<<<<<<<.>-----------.<.>>>>>>>[-]>>>(-<<<+>>+>)<[->+<]<<<++++++[->++++++++<]>.<<<<<<<.>++++++++++++++.<.>>>>>>>>>>>>>>++++++[-<++++++++>]<.<<<<<<<<<<<<<++++++++++++.------------.<<<+++++.>>--.<<-.-----.>>+++.<-.>>.>>>>>>>>>++++++[->>++++++++<<]>>.<<<<<<<<<.>]>[-<<<<<.+.<.>.<++.>++++.>.<<.<.>--.+++.<.>>>+.>>.>>]>>>>>]<<<]<)<<<<<<<<<]@\0uld :\n'
+    enableDebug(lcd=False)
+
+    # 6 / 3 = 2 rem 0
+    instcnt, mem, lcd = await run_program(dut, prog, kb_data='63', timeout_ns = 1_000_000)
+    assert lcd == 'zadej cislo 1: \nzadej cislo 2: \n6 / 3 = 2, zbytek 0\n', "Invalid output"
+
+    # 9 / 5 = 1 rem 4
+    instcnt, mem, lcd = await run_program(dut, prog, kb_data='95', timeout_ns = 1_000_000)
+    assert lcd == 'zadej cislo 1: \nzadej cislo 2: \n9 / 5 = 1, zbytek 4\n', "Invalid output"
+
+    # division by zero
+    instcnt, mem, lcd = await run_program(dut, prog, kb_data='40', timeout_ns = 1_000_000)
+    assert lcd == 'zadej cislo 1: \nzadej cislo 2: \ndeleni nulou!\n', "Invalid output"
+
+
 @tb_test()
 async def test_fibonacci(dut):
-    """Executes program in fibonacci.b file"""
-    file_name = '../src/fibonacci.b'
-    assert os.path.isfile(file_name), "File fibonacci.b is missing"
-    with open(file_name,'rt') as f:
-        prog = f.read()
-    assert len(prog), "File fibonacci.b doesn't contain any program"
+    """Runs fibonacci code, taken from examples at Brainfuck co"""
+    prog='+++++++++++>+>>>>++++++++++++++++++++++++++++++++++++++++++++>++++++++++++++++++++++++++++++++<<<<<<[>[>>>>>>+>+<<<<<<<-]>>>>>>>[<<<<<<<+>>>>>>>-]<[>++++++++++[-<-[>>+>+<<<-]>>>[<<<+>>>-]+<[>[-]<[-]]>[<<[>>>+<<<-]>>[-]]<<]>>>[>>+>+<<<-]>>>[<<<+>>>-]+<[>[-]<[-]]>[<<+>>[-]]<<<<<<<]>>>>>[++++++++++++++++++++++++++++++++++++++++++++++++.[-]]++++++++++<[->-<]>++++++++++++++++++++++++++++++++++++++++++++++++.[-]<<<<<<<<<<<<[>>>+>+<<<<-]>>>>[<<<<+>>>>-]<-[>>.>.<<<[-]]<<[>>+>+<<<-]>>>[<<<+>>>-]<<[<+>-]>[<+>-]<<<-]@'
+    enableDebug(lcd=False)
+
     instcnt, mem, lcd = await run_program(dut, prog, timeout_ns = 7_000_000)
     lcd = lcd.lower()
     assert lcd == "1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89", "Invalid output"
-
 
 if __name__=="__main__":
   # call the main function
