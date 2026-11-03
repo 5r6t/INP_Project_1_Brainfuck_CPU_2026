@@ -1,0 +1,235 @@
+/usr/local/share/ghdl/bin/ghdl -i --ieee=synopsys -fexplicit --workdir=build --work=work ../src/cpu.vhd
+/usr/local/share/ghdl/bin/ghdl -m --ieee=synopsys -fexplicit --workdir=build -Pbuild --work=work cpu
+/usr/local/share/ghdl/bin/ghdl -r --ieee=synopsys -fexplicit --workdir=build -Pbuild --work=work cpu --vpi=/homes/eva/xm/xmervaj00/inp26-projekt1/env/lib/python3.12/site-packages/cocotb/libs/libcocotbvpi_ghdl.so --wave=build/wave.ghw
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:109  in set_program_name_in_venv        Using Python virtual environment interpreter at /homes/eva/xm/xmervaj00/inp26-projekt1/env/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:101  in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on GHDL version 2.0.0 (tarball) [Dunoon edition]
+     0.00ns INFO     cocotb                             Running tests with cocotb v1.7.1 from /homes/eva/xm/xmervaj00/inp26-projekt1/env/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Seeding Python random module with 1793651777
+     0.00ns INFO     cocotb.hexdigest                   lib: c99d8215a7b759e30898443ec184b97c
+     0.00ns INFO     cocotb.regression                  Found test cpu.test_reset
+     0.00ns INFO     cocotb.regression                  Found test cpu.test_init
+     0.00ns INFO     cocotb.regression                  Found test cpu.test_increment
+     0.00ns INFO     cocotb.regression                  Found test cpu.test_decrement
+     0.00ns INFO     cocotb.regression                  Found test cpu.test_move
+     0.00ns INFO     cocotb.regression                  Found test cpu.test_print
+     0.00ns INFO     cocotb.regression                  Found test cpu.test_input
+     0.00ns INFO     cocotb.regression                  Found test cpu.test_while_loop
+     0.00ns INFO     cocotb.regression                  Found test cpu.test_do_loop
+     0.00ns INFO     cocotb.regression                  Found test cpu.test_login_xmervaj00
+     0.00ns INFO     cocotb.regression                  Found test cpu.test_printf
+     0.00ns INFO     cocotb.regression                  Found test cpu.test_loop_login_xmervaj00
+     0.00ns INFO     cocotb.regression                  Found test cpu.test_ignore_unknown_chars
+     0.00ns INFO     cocotb.regression                  Found test cpu.test_ignore_in_nested_loops
+     0.00ns INFO     cocotb.regression                  Found test cpu.test_while_skip_and_clear
+     0.00ns INFO     cocotb.regression                  Found test cpu.test_loops_operations
+     0.00ns INFO     cocotb.regression                  Found test cpu.test_skip_nested_while_loops
+     0.00ns INFO     cocotb.regression                  Found test cpu.test_math_with_nested_loops
+     0.00ns INFO     cocotb.regression                  Found test cpu.test_while_bracket_matching
+     0.00ns INFO     cocotb.regression                  Found test cpu.test_inp_proj1
+     0.00ns INFO     cocotb.regression                  Found test cpu.test_inp_proj1_nested
+     0.00ns INFO     cocotb.regression                  Found test cpu.test_hello_world_complex
+     0.00ns INFO     cocotb.regression                  Found test cpu.division_single_digit
+     0.00ns INFO     cocotb.regression                  Found test cpu.division_single_digit_round_brackets
+     0.00ns INFO     cocotb.regression                  Found test cpu.test_fibonacci
+     0.00ns INFO     cocotb.regression                  running test_reset (1/25)
+     0.00ns INFO     cocotb.hexdigest                   test: e65b0a9cc1b783b1807a7072dd755828
+    51.00ns INFO     cocotb.regression                  test_reset passed
+    51.00ns INFO     cocotb.regression                  running test_init (2/25)
+                                                          Procesor initialization test
+    51.00ns INFO     cocotb.hexdigest                   test: 00f4d14962a124ea0cc492074ccfe6ee
+    52.00ns INFO     cocotb.hexdigest                   code: 420cd9f16e90b08dbdf5195fdd9d0f62 len: 1
+   161.00ns INFO     cocotb.hexdigest                   result: 420cd9f16e90b08dbdf5195fdd9d0f62
+   161.00ns INFO     cocotb.regression                  test_init passed
+   161.00ns INFO     cocotb.regression                  running test_increment (3/25)
+                                                          Increment value of the first memory cell, i.e. *ptr++
+   161.00ns INFO     cocotb.hexdigest                   test: 48dd2deb0865945cbf7b7b3ea9f9f37c
+   162.00ns INFO     cocotb.hexdigest                   code: 83fdb8859bf9b7036a839b918e308b60 len: 4
+   451.00ns INFO     cocotb.hexdigest                   result: 08a9e9c47976e0116dfa992853b8e023
+   451.00ns INFO     cocotb.regression                  test_increment passed
+   451.00ns INFO     cocotb.regression                  running test_decrement (4/25)
+                                                          Decrement value of the first memory cell, i.e. *ptr--
+   451.00ns INFO     cocotb.hexdigest                   test: d3ea54e525b4778b305b91a4a8acae4a
+   452.00ns INFO     cocotb.hexdigest                   code: 0772f54a199d95c25fff832f480c9d84 len: 4
+   741.00ns INFO     cocotb.hexdigest                   result: cd6b8633aedcb944cec479ecee67bfa8
+   741.00ns INFO     cocotb.regression                  test_decrement passed
+   741.00ns INFO     cocotb.regression                  running test_move (5/25)
+                                                          Move the pointer to the next cell and increment its value
+   741.00ns INFO     cocotb.hexdigest                   test: 6b2d18f18e99063d4171de19bfcc1097
+   742.00ns INFO     cocotb.hexdigest                   code: 7c1cd3f96fc2c2ff2e089c27cfda24b6 len: 3
+   961.00ns INFO     cocotb.hexdigest                   result: 7efbf0ee85c154b96298cc5edbbd2370
+   961.00ns INFO     cocotb.regression                  test_move passed
+   961.00ns INFO     cocotb.regression                  running test_print (6/25)
+                                                          Print data to the output, i.e. putchar(*ptr)
+   961.00ns INFO     cocotb.hexdigest                   test: 5f4ac9558c115469d1957d24cd803441
+   962.00ns INFO     cocotb.hexdigest                   code: b265746fe722436c7a1a1d8de199b058 len: 4
+  2191.00ns INFO     cocotb.hexdigest                   result: b265746fe722436c7a1a1d8de199b058
+  2191.00ns INFO     cocotb.regression                  test_print passed
+  2191.00ns INFO     cocotb.regression                  running test_input (7/25)
+                                                          Load data from the input, i.e. *ptr=getchar()
+  2191.00ns INFO     cocotb.hexdigest                   test: 783d8bc42f77e78408de8df6a9733e8e
+  2192.00ns INFO     cocotb.hexdigest                   code: d3fac245532f03964cd19007b2032729 len: 4
+  3441.00ns INFO     cocotb.hexdigest                   result: 2ed967e2be16e52843468f1408cb360b
+  3442.00ns INFO     cocotb.hexdigest                   code: d3fac245532f03964cd19007b2032729 len: 4
+  4691.00ns INFO     cocotb.hexdigest                   result: e816e9d618b24eaf2f916252df61b844
+  4691.00ns INFO     cocotb.regression                  test_input passed
+  4691.00ns INFO     cocotb.regression                  running test_while_loop (8/25)
+                                                          Simple while loop test
+  4691.00ns INFO     cocotb.hexdigest                   test: 6086e659853d8231f852c33523341739
+  4692.00ns INFO     cocotb.hexdigest                   code: dc8bee53ab9c57eaa957fd0fe2002e38 len: 5
+  6061.00ns INFO     cocotb.hexdigest                   result: c5c20856db594032a8e2bc7a51242fe0
+  6061.00ns INFO     cocotb.regression                  test_while_loop passed
+  6061.00ns INFO     cocotb.regression                  running test_do_loop (9/25)
+                                                          Simple do until loop test
+  6061.00ns INFO     cocotb.hexdigest                   test: 903bf6dc29ee823d7bcad33c2cadda34
+  6062.00ns INFO     cocotb.hexdigest                   code: 685d46dcc58b7d2c9a68a9fbb03d1409 len: 5
+  7421.00ns INFO     cocotb.hexdigest                   result: 7a8fdb0a26de835a7fe2b299895826e5
+  7421.00ns INFO     cocotb.regression                  test_do_loop passed
+  7421.00ns INFO     cocotb.regression                  running test_login_xmervaj00 (10/25)
+                                                          Executes program in login.b file
+  7421.00ns INFO     cocotb.hexdigest                   test: b32eb4963acdd0824eb8f738be0c8438
+  7422.00ns INFO     cocotb.hexdigest                   code: 27c1f4c811f568929fb4446f4f9e7fcc len: 40
+ 12431.00ns INFO     cocotb.hexdigest                   result: f58159586d81b5871aede2e3df348b47
+ 12431.00ns INFO     cocotb.regression                  test_login_xmervaj00 passed
+ 12431.00ns INFO     cocotb.regression                  running test_printf (11/25)
+                                                          Program which emulates printing of %d
+ 12431.00ns INFO     cocotb.hexdigest                   test: 66021be5fc1cc9fcd3d26900c2524fb3
+ 12432.00ns INFO     cocotb.hexdigest                   code: 9fc8c0e3deed36e0cb53e5933e2d28ef len: 179
+252471.00ns DEBUG    cocotb.lcd                         Characters written to LCD: '1'
+256541.00ns DEBUG    cocotb.lcd                         Characters written to LCD: '12'
+260691.00ns DEBUG    cocotb.lcd                         Characters written to LCD: '123'
+264941.00ns INFO     cocotb.hexdigest                   result: 600c85f9643af4a10981f2423c499034
+264941.00ns INFO     cocotb.regression                  test_printf passed
+264941.00ns INFO     cocotb.regression                  running test_loop_login_xmervaj00 (12/25)
+                                                          Print login using loops
+264941.00ns INFO     cocotb.hexdigest                   test: 7c0b1723037dc4a0ec7a6459220bc6dc
+264942.00ns INFO     cocotb.hexdigest                   code: 19aec506056c72a47d4ef7a44eed9238 len: 103
+280971.00ns DEBUG    cocotb.lcd                         Characters written to LCD: 'x'
+281481.00ns DEBUG    cocotb.lcd                         Characters written to LCD: 'xm'
+281991.00ns DEBUG    cocotb.lcd                         Characters written to LCD: 'xme'
+282501.00ns DEBUG    cocotb.lcd                         Characters written to LCD: 'xmer'
+283011.00ns DEBUG    cocotb.lcd                         Characters written to LCD: 'xmerv'
+283521.00ns DEBUG    cocotb.lcd                         Characters written to LCD: 'xmerva'
+284031.00ns DEBUG    cocotb.lcd                         Characters written to LCD: 'xmervaj'
+284541.00ns DEBUG    cocotb.lcd                         Characters written to LCD: 'xmervaj0'
+285051.00ns DEBUG    cocotb.lcd                         Characters written to LCD: 'xmervaj00'
+285081.00ns INFO     cocotb.hexdigest                   result: af40837fe4e58206049b0f57a0b07b96
+285081.00ns INFO     cocotb.regression                  test_loop_login_xmervaj00 passed
+285081.00ns INFO     cocotb.regression                  running test_ignore_unknown_chars (13/25)
+                                                          Ignore unknown characters
+285081.00ns INFO     cocotb.hexdigest                   test: 5348150959549bf73384cf945a5be98c
+285082.00ns INFO     cocotb.hexdigest                   code: 82561044dfe6ad3fdbe3a2b7e2fb84aa len: 3
+285291.00ns INFO     cocotb.hexdigest                   result: c156af33f4cd2c8322e5836a17ebb63c
+285291.00ns INFO     cocotb.regression                  test_ignore_unknown_chars passed
+285291.00ns INFO     cocotb.regression                  running test_ignore_in_nested_loops (14/25)
+                                                          Ignore unknown characters nested
+285291.00ns INFO     cocotb.hexdigest                   test: 1f0b8112179e8660e6773c35561814d1
+285292.00ns INFO     cocotb.hexdigest                   code: 15a7bc1ca839c749bc64dc665f52bd76 len: 23
+286541.00ns INFO     cocotb.hexdigest                   result: 149ed9f4f002b8bf1ef6b6d825c48a67
+286541.00ns INFO     cocotb.regression                  test_ignore_in_nested_loops passed
+286541.00ns INFO     cocotb.regression                  running test_while_skip_and_clear (15/25)
+                                                          Skip while at zero value and following decrement
+286541.00ns INFO     cocotb.hexdigest                   test: 0211285e2ca63fd9dd5868e52a2ac258
+286542.00ns INFO     cocotb.hexdigest                   code: f87313b9cf9c2b7107c5a257e634c14e len: 10
+287431.00ns INFO     cocotb.hexdigest                   result: 7d2754d7004a14c75dd149d7ea519735
+287431.00ns INFO     cocotb.regression                  test_while_skip_and_clear passed
+287431.00ns INFO     cocotb.regression                  running test_loops_operations (16/25)
+                                                          Test operations like decrement/increment and pointer inc/dec in loops
+287431.00ns INFO     cocotb.hexdigest                   test: 88a165f8415691b302ff8eab1a748f4d
+287432.00ns INFO     cocotb.hexdigest                   code: 78a522b4b319338199f240e248dd0703 len: 128
+304111.00ns INFO     cocotb.hexdigest                   result: 354beb693b488288a748116d59405253
+304111.00ns INFO     cocotb.regression                  test_loops_operations passed
+304111.00ns INFO     cocotb.regression                  running test_skip_nested_while_loops (17/25)
+                                                          Test ce
+304111.00ns INFO     cocotb.hexdigest                   test: 2d46c68c256f52defc1d1c1b847dddac
+304112.00ns INFO     cocotb.hexdigest                   code: 275997cbdb1716c178ac72f609af6220 len: 14
+304861.00ns INFO     cocotb.hexdigest                   result: 9b73126741bb5187bf2e080aded3c16d
+304861.00ns INFO     cocotb.regression                  test_skip_nested_while_loops passed
+304861.00ns INFO     cocotb.regression                  running test_math_with_nested_loops (18/25)
+                                                          Test multiplication using loops
+304861.00ns INFO     cocotb.hexdigest                   test: 1d9ddbe9e8244d849211089a670334be
+304862.00ns INFO     cocotb.hexdigest                   code: 69667ac9f798df5adad7e942005c4280 len: 47
+316621.00ns INFO     cocotb.hexdigest                   result: 7479f801da41a4ca7ca74370e2268c0a
+316621.00ns INFO     cocotb.regression                  test_math_with_nested_loops passed
+316621.00ns INFO     cocotb.regression                  running test_while_bracket_matching (19/25)
+                                                          Test CNT with loops
+316621.00ns INFO     cocotb.hexdigest                   test: bda265d69ae05d34307ce5432aea1b0c
+316622.00ns INFO     cocotb.hexdigest                   code: 83d2238613019332656ecebb9f6f9c07 len: 33
+318291.00ns INFO     cocotb.hexdigest                   result: a355183935b73c3d5cdcba6e344f4082
+318291.00ns INFO     cocotb.regression                  test_while_bracket_matching passed
+318291.00ns INFO     cocotb.regression                  running test_inp_proj1 (20/25)
+                                                          Print INP-2023.proj1 with ignored blocks
+318291.00ns INFO     cocotb.hexdigest                   test: 9811c8a59366ec82730b91ab6fe944f5
+318292.00ns INFO     cocotb.hexdigest                   code: cc743247d3801d2e49c85cea38e1a96e len: 130
+337211.00ns INFO     cocotb.hexdigest                   result: a85fd7b9659f8beb68417b7619299d22
+337211.00ns INFO     cocotb.regression                  test_inp_proj1 passed
+337211.00ns INFO     cocotb.regression                  running test_inp_proj1_nested (21/25)
+                                                          Print INP-2023.proj1 s deeply nested blocks
+337211.00ns INFO     cocotb.hexdigest                   test: e314a1e9bd29464ebe29dae4c62ff7b4
+337212.00ns INFO     cocotb.hexdigest                   code: 5a81cd525f3d344ffbc3c6deba229b2a len: 138
+358291.00ns INFO     cocotb.hexdigest                   result: e80169f5c06e47500fe327608553c9ec
+358291.00ns INFO     cocotb.regression                  test_inp_proj1_nested passed
+358291.00ns INFO     cocotb.regression                  running test_hello_world_complex (22/25)
+                                                          Print Hello World! with nesting and redundant code
+358291.00ns INFO     cocotb.hexdigest                   test: 052653810069c658e534972f16207f05
+358292.00ns INFO     cocotb.hexdigest                   code: 074c196273879ae5aed2a4392716e680 len: 112
+379121.00ns INFO     cocotb.hexdigest                   result: 6e7266e25d47784e6d398a725f4172c9
+379121.00ns INFO     cocotb.regression                  test_hello_world_complex passed
+379121.00ns INFO     cocotb.regression                  running division_single_digit (23/25)
+                                                          Single digit division calculator. Program created by xpalacj00 via his Soblang compiler (custom code -> brainfuck). Test created by xbalaka00.
+379121.00ns INFO     cocotb.hexdigest                   test: 0387a9918247db27f95a918be3c45a5d
+379122.00ns INFO     cocotb.hexdigest                   code: a69d707fbe818fa10c7d5aad4ab8e4ba len: 1084
+536221.00ns INFO     cocotb.hexdigest                   result: 024309d3c09926b0df156034ab73ac70
+536222.00ns INFO     cocotb.hexdigest                   code: a69d707fbe818fa10c7d5aad4ab8e4ba len: 1084
+714161.00ns INFO     cocotb.hexdigest                   result: 31fa63285c8d4f09bb06c2809fc84f96
+714162.00ns INFO     cocotb.hexdigest                   code: a69d707fbe818fa10c7d5aad4ab8e4ba len: 1084
+828981.00ns INFO     cocotb.hexdigest                   result: 495b0c6055d0f9d0b3c1516700f0a9cf
+828981.00ns INFO     cocotb.regression                  division_single_digit passed
+828981.00ns INFO     cocotb.regression                  running division_single_digit_round_brackets (24/25)
+                                                          Single digit division calculator. Program created by xpalacj00 via his Soblang compiler (custom code -> brainfuck). Test created by xbalaka00, edited to contain round brackets.
+828981.00ns INFO     cocotb.hexdigest                   test: 5c929b32989f35ba803d8c15d152b489
+828982.00ns INFO     cocotb.hexdigest                   code: 2e5ee563ccabe6805c54f449bf528e84 len: 1084
+1129001.00ns INFO     cocotb.hexdigest                   result: f5a121a7fb6c2df23b56daf367bbb8ec
+1129002.00ns INFO     cocotb.hexdigest                   code: 2e5ee563ccabe6805c54f449bf528e84 len: 1084
+1449861.00ns INFO     cocotb.hexdigest                   result: 98c60de5b2a572b0291a6782277140fc
+1449862.00ns INFO     cocotb.hexdigest                   code: 2e5ee563ccabe6805c54f449bf528e84 len: 1084
+1707601.00ns INFO     cocotb.hexdigest                   result: 99d11717a6b38a983a6fe0c3f7c7eb68
+1707601.00ns INFO     cocotb.regression                  division_single_digit_round_brackets passed
+1707601.00ns INFO     cocotb.regression                  running test_fibonacci (25/25)
+                                                           Runs fibonacci code, taken from examples at https://www.fit.vut.cz/person/vasicek/public/inp26/
+1707601.00ns INFO     cocotb.hexdigest                   test: d3086a39ad34491e6ab29168d4c8894a
+1707602.00ns INFO     cocotb.hexdigest                   code: dd10ac78646903dd971fd88ce1ca4532 len: 512
+7344091.00ns INFO     cocotb.hexdigest                   result: 59d10c5a4c637cb9db3a35c3e8be17fb
+7344091.00ns INFO     cocotb.regression                  test_fibonacci passed
+7344091.00ns INFO     cocotb.regression                  **************************************************************************************************
+                                                         ** TEST                                      STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                         **************************************************************************************************
+                                                         ** cpu.test_reset                             PASS          51.00           0.00      17725.35  **
+                                                         ** cpu.test_init                              PASS         110.00           0.01      14824.20  **
+                                                         ** cpu.test_increment                         PASS         290.00           0.01      21050.28  **
+                                                         ** cpu.test_decrement                         PASS         290.00           0.01      22102.96  **
+                                                         ** cpu.test_move                              PASS         220.00           0.01      21054.78  **
+                                                         ** cpu.test_print                             PASS        1230.00           0.04      33516.07  **
+                                                         ** cpu.test_input                             PASS        2500.00           0.08      30241.34  **
+                                                         ** cpu.test_while_loop                        PASS        1370.00           0.04      32539.95  **
+                                                         ** cpu.test_do_loop                           PASS        1360.00           0.04      32730.21  **
+                                                         ** cpu.test_login_xmervaj00                   PASS        5010.00           0.16      32089.76  **
+                                                         ** cpu.test_printf                            PASS      252510.00           8.11      31122.25  **
+                                                         ** cpu.test_loop_login_xmervaj00              PASS       20140.00           0.67      30071.58  **
+                                                         ** cpu.test_ignore_unknown_chars              PASS         210.00           0.01      18816.98  **
+                                                         ** cpu.test_ignore_in_nested_loops            PASS        1250.00           0.06      21872.22  **
+                                                         ** cpu.test_while_skip_and_clear              PASS         890.00           0.03      25641.25  **
+                                                         ** cpu.test_loops_operations                  PASS       16680.00           0.55      30199.22  **
+                                                         ** cpu.test_skip_nested_while_loops           PASS         750.00           0.03      26072.74  **
+                                                         ** cpu.test_math_with_nested_loops            PASS       11760.00           0.39      30318.31  **
+                                                         ** cpu.test_while_bracket_matching            PASS        1670.00           0.06      27586.39  **
+                                                         ** cpu.test_inp_proj1                         PASS       18920.00           0.60      31526.30  **
+                                                         ** cpu.test_inp_proj1_nested                  PASS       21080.00           0.67      31663.81  **
+                                                         ** cpu.test_hello_world_complex               PASS       20830.00           0.66      31549.58  **
+                                                         ** cpu.division_single_digit                  PASS      449860.00          15.52      28986.63  **
+                                                         ** cpu.division_single_digit_round_brackets   PASS      878620.00          29.98      29305.70  **
+                                                         ** cpu.test_fibonacci                         PASS     5636490.00         153.38      36747.80  **
+                                                         **************************************************************************************************
+                                                         ** TESTS=25 PASS=25 FAIL=0 SKIP=0                      7344091.00         211.86      34664.38  **
+                                                         **************************************************************************************************
+

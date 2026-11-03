@@ -99,11 +99,11 @@ architecture behavioral of cpu is
 
 begin
 
-  -- pri tvorbe kodu reflektujte rady ze cviceni INP, zejmena mejte na pameti, ze
+  -- pri tvorbe kodu reflektujte rady ze cviceni INP, zejmena mejte na pameti, ze 
   --   - nelze z vice procesu ovladat stejny signal,
   --   - je vhodne mit jeden proces pro popis jedne hardwarove komponenty, protoze pak
-  --      - u synchronnich komponent obsahuje sensitivity list pouze CLK a RESET a
-  --      - u kombinacnich komponent obsahuje sensitivity list vsechny ctene signaly.
+  --      - u synchronnich komponent obsahuje sensitivity list pouze CLK a RESET a 
+  --      - u kombinacnich komponent obsahuje sensitivity list vsechny ctene signaly. 
   -- FSM
   FSM_state_switch: process (CLK, RESET)
   begin
@@ -160,11 +160,11 @@ begin
 
       when F_INIT_CHECK =>
         READY <= '0';
+        ptr_inc <= '1';
+
         if DATA_RDATA = x"40" then -- if "@", ptr_reg already incremented
-          ptr_inc <= '1';
           next_state <= F_FETCH;
         else
-          ptr_inc <= '1';
           next_state <= F_INIT_SEARCH;
         end if;
 
@@ -182,7 +182,7 @@ begin
           when x"2C" => next_state <= F_READ; -- ","
           when x"2D" => next_state <= F_VAL_DEC_READ; -- "-"
           when x"2E" => next_state <= F_WRITE; -- "."
-          when x"3C" => next_state <= F_PTR_DEC; -- "<"
+          when x"3C" => next_state <= F_PTR_DEC; -- "<" 
           when x"3E" => next_state <= F_PTR_INC; -- ">"
           when x"40" => next_state <= F_HALT; -- "@"
           when x"5B" => next_state <= F_LOOP_START; -- "["
@@ -243,15 +243,15 @@ begin
         DATA_EN <= '1';
         DATA_RDWR <= '1';
 
-        if OUT_BUSY = '0' then
+        if OUT_BUSY = '0' then -- wait until resource isn't busy
           OUT_WE <= '1';
           pc_inc <= '1';
           next_state <= F_FETCH;
-        end if; -- wait until resource isn't busy
+        end if;
 
       when F_READ =>
-        IN_REQ <= '1';
-        if IN_VLD = '1' then
+        IN_REQ <= '1'; -- set request for data
+        if IN_VLD = '1' then -- if data is valid
           mux1_sel <= '1';
           mux2_sel <= "00";
           DATA_EN <= '1';
@@ -272,15 +272,14 @@ begin
         next_state <= F_LOOP_START_EXEC;
 
       when F_LOOP_START_EXEC =>
+        pc_inc <= '1';
+
         if DATA_RDATA = "00000000" then
           cnt_inc <= '1'; -- begin search
-          pc_inc <= '1';
           next_state <= F_LOOP_SKIP_FETCH;
         else
           ras_push <= '1';
-          pc_inc <= '1';
           next_state <= F_FETCH;
-
         end if;
 
       when F_LOOP_SKIP_FETCH =>
@@ -399,10 +398,10 @@ begin
     end if; -- if reset...
   end process;
 
-  -- mux1 je kombinacna komponenta,
+  -- mux1 is a combinational component. 
   DATA_ADDR <= pc_reg when mux1_sel = '0' else ptr_reg;
 
-  -- mux2 je takisto kombinacna
+  -- mux2 is a combinational component.
   DATA_WDATA <= IN_DATA        when mux2_sel = "00" else
                 DATA_RDATA + 1 when mux2_sel = "01" else
                 DATA_RDATA - 1 when mux2_sel = "10" else
