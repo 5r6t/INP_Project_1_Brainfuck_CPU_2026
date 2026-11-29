@@ -1,8 +1,14 @@
--- cpu.vhd: Simple 8-bit CPU (BrainFuck interpreter)
--- Copyright (C) 2026 Brno University of Technology,
+--------------------------------------------------------------
+-- Project: Simple 8-bit CPU (BrainFuck interpreter)
+-- Copyright (C) 2026 2026 Brno University of Technology,
 --                    Faculty of Information Technology
--- Author(s): Jaroslav Mervart <xmervaj00 AT stud.fit.vutbr.cz>
+-- Author: Jaroslav Mervart <xmervaj00 AT stud.fit.vutbr.cz>
 --
+-- This file is licensed under the GNU General Public License
+-- version 3 or later. See the LICENSE file for details.
+--------------------------------------------------------------
+-- cpu.vhd: Simple 8-bit CPU (BrainFuck interpreter)
+
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.std_logic_arith.all;
