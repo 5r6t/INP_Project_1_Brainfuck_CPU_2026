@@ -1,4 +1,4 @@
-# INP_Project_1_CPU_2026
+# Simple 8-bit CPU (BrainFuck interpreter)
 ## Assignment
 Implement a CPU capable of executing instructions from extended Brainfuck programming language. [See more](assignment.pdf).
 ## Screenshot
